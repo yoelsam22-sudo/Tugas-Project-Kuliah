@@ -4,12 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LensaKita Studio | Jasa Foto & Videografi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js">
   <link rel="preload" as="image" href="wedding.jpg">
-<link rel="preload" as="image" href="videografi.jpg">
-<link rel="preload" as="image" href="camera-and-vidio.jpg">
-<link rel="preload" as="image" href="produk.jpg">
-  
+  <link rel="preload" as="image" href="videografi.jpg">
+  <link rel="preload" as="image" href="camera-and-vidio.jpg">
+  <link rel="preload" as="image" href="produk.jpg">
 </head>
 <body>
   <header class="topbar">
@@ -44,7 +49,13 @@
 
     <section class="section" id="layanan">
       <div class="section-heading"><div><p class="eyebrow">PILIH KEBUTUHANMU</p><h2>Paket layanan</h2></div><p>Harga simulasi untuk kebutuhan tugas. Paket dapat dipilih saat melakukan pemesanan.</p></div>
-      <div class="package-grid" id="packageGrid"></div>
+      <!-- kartu pra-render supaya langsung tampil; script.js akan menggantinya dengan versi interaktif -->
+      <div class="package-grid" id="packageGrid">
+        <article class="package-card" data-id="photo-event" tabindex="0" role="button" aria-label="Pilih paket Foto Event"><div class="package-photo pp-photo-event"></div><span class="package-tag">POPULER</span><span class="package-number">01</span><h3>Foto Event</h3><p>Dokumentasi foto acara hingga 3 jam.</p><div class="package-price">Rp 750.000 <small>/ paket</small></div></article>
+        <article class="package-card" data-id="video-event" tabindex="0" role="button" aria-label="Pilih paket Video Event"><div class="package-photo pp-video-event"></div><span class="package-number">02</span><h3>Video Event</h3><p>Video dokumentasi acara hingga 3 jam.</p><div class="package-price">Rp 1.200.000 <small>/ paket</small></div></article>
+        <article class="package-card featured" data-id="photo-video" tabindex="0" role="button" aria-label="Pilih paket Foto + Video"><div class="package-photo pp-photo-video"></div><span class="package-tag">HEMAT</span><span class="package-number">03</span><h3>Foto + Video</h3><p>Paket lengkap foto dan video acara.</p><div class="package-price">Rp 1.750.000 <small>/ paket</small></div></article>
+        <article class="package-card" data-id="product" tabindex="0" role="button" aria-label="Pilih paket Foto Produk"><div class="package-photo pp-product"></div><span class="package-number">04</span><h3>Foto Produk</h3><p>Foto produk untuk katalog dan media sosial.</p><div class="package-price">Rp 500.000 <small>/ paket</small></div></article>
+      </div>
     </section>
 
     <section class="section" id="terbaru">
@@ -137,18 +148,39 @@
   <footer><a class="brand" href="#beranda"><span class="brand-icon">LK</span><span>LensaKita <small>PHOTO & FILM</small></span></a><p>© 2026 LensaKita Studio — Project website fotografi & videografi.</p><a href="#manual">Manual Book</a></footer>
 
   <div class="modal-backdrop" id="loginModal" aria-hidden="true">
-    <form class="login-sheet" id="loginForm">
-      <p class="eyebrow">AKUN LENSAKITA</p>
-      <h2>Masuk / Daftar</h2>
-      <label>Email<input id="loginEmail" type="email" required autocomplete="username" placeholder="nama@email.com"></label>
-      <label>Password<input id="loginPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter"></label>
-      <div class="login-actions">
-        <button class="btn ghost" type="button" id="closeLogin">Batal</button>
-        <button class="btn secondary" type="button" id="registerBtn">Daftar Akun Baru</button>
-        <button class="btn primary" type="submit" id="loginSubmit">Masuk</button>
-      </div>
-      <p class="tiny">Belum punya akun? Isi email &amp; password, lalu klik <strong>Daftar Akun Baru</strong>. Sudah punya akun? Klik <strong>Masuk</strong>.</p>
-    </form>
+    <div class="auth-sheet">
+      <button class="auth-close" type="button" id="closeLogin" aria-label="Tutup">✕</button>
+
+      <form class="auth-view" id="loginForm">
+        <p class="eyebrow">SELAMAT DATANG KEMBALI</p>
+        <h2>Masuk</h2>
+        <label>Email<input id="loginEmail" type="email" required autocomplete="username" placeholder="nama@email.com"></label>
+        <label>Password<input id="loginPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Password kamu"></label>
+        <button class="link-btn" type="button" data-go="reset">Lupa password?</button>
+        <button class="btn primary full" type="submit" id="loginSubmit">Masuk</button>
+        <p class="auth-switch">Belum punya akun? <button class="link-btn" type="button" data-go="register">Daftar sekarang</button></p>
+      </form>
+
+      <form class="auth-view" id="registerForm" hidden>
+        <p class="eyebrow">AKUN BARU</p>
+        <h2>Buat akun</h2>
+        <label>Nama lengkap<input id="regName" required autocomplete="name" placeholder="Nama kamu"></label>
+        <label>Email<input id="regEmail" type="email" required autocomplete="email" placeholder="nama@email.com"></label>
+        <label>Password<input id="regPass" type="password" required minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter"></label>
+        <label>Ulangi password<input id="regPass2" type="password" required minlength="6" autocomplete="new-password" placeholder="Ketik ulang password"></label>
+        <button class="btn primary full" type="submit" id="regSubmit">Buat Akun</button>
+        <p class="auth-switch">Sudah punya akun? <button class="link-btn" type="button" data-go="login">Masuk</button></p>
+      </form>
+
+      <form class="auth-view" id="resetForm" hidden>
+        <p class="eyebrow">PULIHKAN AKSES</p>
+        <h2>Lupa password</h2>
+        <p class="auth-desc">Masukkan email akunmu. Kami kirim link untuk membuat password baru.</p>
+        <label>Email<input id="resetEmail" type="email" required placeholder="nama@email.com"></label>
+        <button class="btn primary full" type="submit" id="resetSubmit">Kirim Link Reset</button>
+        <p class="auth-switch"><button class="link-btn" type="button" data-go="login">← Kembali ke Masuk</button></p>
+      </form>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="invoiceModal" aria-hidden="true">
