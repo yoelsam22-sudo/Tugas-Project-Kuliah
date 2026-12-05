@@ -81,22 +81,25 @@ select option{background:var(--card);color:var(--ink)}
 .section{padding:78px 7%}
 .booking-section,.dashboard-section{padding:78px 7%;background:rgba(14,27,21,.55);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 
-/* PAKET */
+/* PAKET (dengan foto) */
 .package-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.package-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:25px 22px;display:flex;flex-direction:column;min-height:300px;position:relative;cursor:pointer;user-select:none;outline:none;overflow:hidden;contain:layout paint;transition:transform .2s ease-out,box-shadow .3s,border-color .3s}
-.package-card:hover{border-color:rgba(200,245,66,.5);box-shadow:0 18px 44px rgba(0,0,0,.5);background:radial-gradient(circle 200px at var(--mx,50%) var(--my,50%),rgba(200,245,66,.16),transparent 70%),var(--card)}
+.package-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:25px 22px;display:flex;flex-direction:column;min-height:420px;position:relative;cursor:pointer;user-select:none;outline:none;overflow:hidden;contain:layout paint;transition:transform .2s ease-out,box-shadow .3s,border-color .3s}
+.package-card:hover{border-color:rgba(200,245,66,.5);box-shadow:0 18px 44px rgba(0,0,0,.5)}
 .package-card:focus-visible{box-shadow:0 0 0 3px rgba(200,245,66,.45)}
 .package-card.featured{border-color:rgba(200,245,66,.35)}
 .package-card.selected{border-color:var(--lime);box-shadow:0 0 0 2px rgba(200,245,66,.5),0 16px 38px rgba(0,0,0,.5)}
-.package-card.selected::after{content:"✓ DIPILIH";position:absolute;top:12px;left:12px;z-index:2;background:var(--lime);color:var(--on);font:800 9px 'JetBrains Mono',monospace;letter-spacing:1px;padding:6px 10px;border-radius:8px}
-.package-photo{position:relative;height:150px;margin:-25px -22px 18px;overflow:hidden;background-size:cover;background-position:center;background-image:var(--img),linear-gradient(135deg,#2b4a3a,#14281f 60%,#0a1510);transition:transform .5s}
-.package-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--card),transparent 70%)}
-.package-card:hover .package-photo{transform:scale(1.04)}
-.pp-photo-event{background-image:var(--img),linear-gradient(135deg,#5a4a2a,#2d4a35 55%,#0e1b15)}
-.pp-video-event{background-image:var(--img),linear-gradient(135deg,#2a5a4a,#14392b 55%,#0a1510)}
-.pp-photo-video{background-image:var(--img),linear-gradient(135deg,#5a6a22,#2d5a35 45%,#0e1b15)}
-.pp-product{background-image:var(--img),linear-gradient(135deg,#3a4a3a,#22332a 50%,#0e1b15)}
-.package-tag{position:absolute;top:12px;right:12px;z-index:2;background:var(--lime);color:var(--on);font:800 9px 'JetBrains Mono',monospace;letter-spacing:1px;padding:6px 10px;border-radius:8px}
+.package-card.selected::after{content:"✓ DIPILIH";position:absolute;top:12px;left:12px;z-index:3;background:var(--lime);color:var(--on);font:800 9px 'JetBrains Mono',monospace;letter-spacing:1px;padding:6px 10px;border-radius:8px}
+/* area foto: lokasi file di folder img/ (path relatif terhadap style.css) */
+.package-photo{position:relative;height:235px;margin:-25px -22px -52px;overflow:hidden;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#14281f;transition:transform .6s ease}
+/* gelapkan foto lalu pudar ke warna kartu supaya teks tetap terbaca */
+.package-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(7,15,11,.22) 0%,rgba(14,27,21,.55) 50%,var(--card) 100%)}
+.package-card:hover .package-photo{transform:scale(1.06)}
+.pp-photo-event{background-image:url("img/paket-foto-event.jpg"),linear-gradient(135deg,#5a4a2a,#2d4a35 55%,#0e1b15);background-position:center 40%}
+.pp-video-event{background-image:url("img/paket-video-event.jpg"),linear-gradient(135deg,#2a5a4a,#14392b 55%,#0a1510);background-position:center 45%}
+.pp-photo-video{background-image:url("img/paket-foto-video.jpg"),linear-gradient(135deg,#5a6a22,#2d5a35 45%,#0e1b15);background-position:72% center}
+.pp-product{background-image:url("img/paket-foto-produk.jpg"),linear-gradient(135deg,#3a4a3a,#22332a 50%,#0e1b15);background-position:center 55%}
+.package-tag{position:absolute;top:12px;right:12px;z-index:3;background:var(--lime);color:var(--on);font:800 9px 'JetBrains Mono',monospace;letter-spacing:1px;padding:6px 10px;border-radius:8px}
+.package-number,.package-card h3,.package-card p,.package-price{position:relative;z-index:2}
 .package-number{font:700 12px 'JetBrains Mono',monospace;color:var(--muted)}
 .package-card h3{font-size:21px;font-weight:800;margin:8px 0 8px}
 .package-card p{font-size:13px;color:var(--muted);line-height:1.65;min-height:40px;margin:0}
@@ -130,15 +133,16 @@ select option{background:var(--card);color:var(--ink)}
 .how-panel h3{font-size:18px;font-weight:800;margin:8px 0 6px}
 .how-panel p{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 22px}
 
-/* ARTIKEL */
+/* ARTIKEL (dengan foto) */
 .article-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .article-card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s}
 .article-card:hover{transform:translateY(-6px);border-color:rgba(200,245,66,.45);box-shadow:0 22px 46px rgba(0,0,0,.5)}
-.article-visual{height:190px;display:flex;align-items:end;padding:18px;color:#fff;font:700 11px 'JetBrains Mono',monospace;letter-spacing:2px;position:relative;background-size:cover;background-position:center}
-.article-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(7,15,11,.85),transparent 65%)}
-.visual-one{background-image:url("artikel-1.jpg"),linear-gradient(140deg,#5a4a2a,#2d4a35 48%,#0e1b15)}
-.visual-two{background-image:url("artikel-2.jpg"),linear-gradient(140deg,#2a5a4a,#1c3a2f 45%,#0e1b15)}
-.visual-three{background-image:url("artikel-3.jpg"),linear-gradient(140deg,#5a6a22,#2d5a35 45%,#0e1b15)}
+.article-visual{height:200px;display:flex;align-items:end;padding:18px;color:#fff;font:700 11px 'JetBrains Mono',monospace;letter-spacing:2px;position:relative;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#14281f}
+.article-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(7,15,11,.88),rgba(7,15,11,.15) 70%)}
+/* kalau nanti punya artikel-1/2/3.jpg di folder img/, otomatis dipakai menggantikan foto paket */
+.visual-one{background-image:url("img/artikel-1.jpg"),url("img/paket-foto-event.jpg"),linear-gradient(140deg,#5a4a2a,#2d4a35 48%,#0e1b15);background-position:center 30%}
+.visual-two{background-image:url("img/artikel-2.jpg"),url("img/paket-foto-video.jpg"),linear-gradient(140deg,#2a5a4a,#1c3a2f 45%,#0e1b15);background-position:80% center}
+.visual-three{background-image:url("img/artikel-3.jpg"),url("img/paket-foto-produk.jpg"),linear-gradient(140deg,#5a6a22,#2d5a35 45%,#0e1b15);background-position:center 60%}
 .article-body{padding:22px}
 .article-body .eyebrow{font-size:9.5px;margin-bottom:8px}
 .article-body h3{font-size:19px;font-weight:800;margin:0 0 10px;line-height:1.25}
@@ -307,6 +311,8 @@ body.is-photog #beranda,body.is-photog #layanan,body.is-photog #artikel,body.is-
   .section-heading{display:block}
   .section-heading>p{margin-top:14px}
   .package-grid,.booking-layout,.article-grid,.summary-grid,.summary-grid.four,.feed-list{grid-template-columns:1fr}
+  .package-card{min-height:390px}
+  .package-photo{height:215px}
   .dashboard-toolbar{align-items:stretch;flex-direction:column}
   .toolbar-buttons{flex-wrap:wrap}
   .manual-grid{grid-template-columns:1fr}
