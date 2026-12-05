@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA_JfZNfuGsBJ6TOpH7mDZP9u9Tsrgnyt8",
@@ -226,12 +226,29 @@ const authErrors={
   "auth/operation-not-allowed":"Email/Password belum diaktifkan di Firebase.",
   "auth/admin-restricted-operation":"Pendaftaran akun baru dimatikan di Firebase.",
   "auth/unauthorized-domain":"Domain website ini belum diizinkan di Firebase.",
+  "auth/too-many-requests":"Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.",
   "auth/network-request-failed":"Koneksi gagal. Buka lewat Live Server/localhost."
 };
 function authMessage(err,fallback){return (authErrors[err.code]||fallback)+" ["+err.code+"]"}
-function openLogin(){$("loginModal").classList.add("show");$("loginModal").setAttribute("aria-hidden","false");$("loginEmail").focus()}
-function closeLogin(){$("loginModal").classList.remove("show");$("loginModal").setAttribute("aria-hidden","true");$("loginForm").reset()}
-$("loginBtn").addEventListener("click",openLogin);
+
+// tampilan masuk / daftar / lupa password (satu modal, tiga layar)
+function showAuthView(v){
+  $("loginForm").hidden=v!=="login";
+  $("registerForm").hidden=v!=="register";
+  $("resetForm").hidden=v!=="reset";
+  const f=$(v==="login"?"loginEmail":v==="register"?"regName":"resetEmail");if(f)f.focus();
+}
+function openLogin(view="login"){showAuthView(view);$("loginModal").classList.add("show");$("loginModal").setAttribute("aria-hidden","false")}
+function closeLogin(){
+  $("loginModal").classList.remove("show");$("loginModal").setAttribute("aria-hidden","true");
+  ["loginForm","registerForm","resetForm"].forEach(i=>$(i).reset());
+  $("loginForm").hidden=false;$("registerForm").hidden=true;$("resetForm").hidden=true;
+}
+$("loginBtn").addEventListener("click",()=>openLogin());
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{
+  if(b.dataset.go==="reset")$("resetEmail").value=$("loginEmail").value;
+  showAuthView(b.dataset.go);
+}));
 $("closeLogin").addEventListener("click",closeLogin);
 $("loginModal").addEventListener("click",e=>{if(e.target===$("loginModal"))closeLogin()});
 $("logoutBtn").addEventListener("click",async()=>{await signOut(auth);showToast("Anda telah logout.")});
@@ -253,18 +270,33 @@ $("loginForm").addEventListener("submit",async e=>{
 });
 
 // DAFTAR (akun baru)
-$("registerBtn").addEventListener("click",async()=>{
-  const email=$("loginEmail").value.trim(),pass=$("loginPassword").value;
-  if(!email||pass.length<6){showToast("Isi email dan password (minimal 6 karakter).");return}
-  const btn=$("registerBtn");btn.disabled=true;btn.textContent="Mendaftar...";
+$("registerForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const name=$("regName").value.trim(),email=$("regEmail").value.trim(),pass=$("regPass").value;
+  if(pass!==$("regPass2").value){showToast("Konfirmasi password tidak sama.");return}
+  const btn=$("regSubmit");btn.disabled=true;btn.textContent="Mendaftar...";
   try{
     justLoggedIn="register";
-    await createUserWithEmailAndPassword(auth,email,pass);
+    const cred=await createUserWithEmailAndPassword(auth,email,pass);
+    await updateProfile(cred.user,{displayName:name}).catch(console.error);
+    $("customerName").value=name;
     closeLogin();showToast("Akun berhasil dibuat. Selamat datang!");
     setTimeout(()=>{location.hash="#pesan"},150);
   }catch(err){
     justLoggedIn=null;console.error(err);showToast(authMessage(err,"Pendaftaran gagal."));
-  }finally{btn.disabled=false;btn.textContent="Daftar Akun Baru"}
+  }finally{btn.disabled=false;btn.textContent="Buat Akun"}
+});
+
+// LUPA PASSWORD (kirim link reset ke email)
+$("resetForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=$("resetSubmit");btn.disabled=true;btn.textContent="Mengirim...";
+  try{
+    await sendPasswordResetEmail(auth,$("resetEmail").value.trim());
+    closeLogin();showToast("Link reset dikirim. Cek inbox atau folder spam.");
+  }catch(err){
+    console.error(err);showToast(authMessage(err,"Gagal mengirim email reset."));
+  }finally{btn.disabled=false;btn.textContent="Kirim Link Reset"}
 });
 
 onAuthStateChanged(auth,user=>{
@@ -300,6 +332,7 @@ onAuthStateChanged(auth,user=>{
   }else if(isUser){
     // realtime hanya pesanan milik user ini
     if(!$("customerContact").value)$("customerContact").value=user.email;
+    if(!$("customerName").value&&user.displayName)$("customerName").value=user.displayName;
     unsubMine=onSnapshot(query(txCol,where("uid","==",user.uid)),snap=>{
       myCache=snap.docs.map(d=>d.data()).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
       notifyChanges();renderMine();renderNotif();refreshOpenInvoice();
